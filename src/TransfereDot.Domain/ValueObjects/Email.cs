@@ -7,7 +7,7 @@ public sealed class Email : ValueObject
 {
     private Email(string endereco)
     {
-        ValidarEmail(endereco);
+        ValidarEmail(this);
         Endereco = endereco;
     }
 
@@ -23,10 +23,13 @@ public sealed class Email : ValueObject
         string padraoRegexEmail = @"^[^@\s]+@[^@\s]+\.[^@\s]+$";
 
         if (!Regex.IsMatch(padraoRegexEmail, email))
-            throw new EmaiInvalidoException("O email informado é inválido.");
+            throw new EmailInvalidoException();
 
         return true;
     }
 
-    public static Email Criar(string endereco) => new(endereco);
+    public static class Factory
+    {
+        public static Email Criar(string endereco) => new(endereco);
+    }
 }
