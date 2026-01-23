@@ -6,4 +6,5 @@ public sealed class Transferencia(decimal valor, Guid idContaOrigem, Guid idCont
     public required Guid IdContaOrigem { get; init; } = idContaOrigem;
     public required Guid IdContaDestino { get; init; } = idContaDestino;
     public required DateTimeOffset DataTransacao { get; init; } = DateTimeOffset.UtcNow;
+    public bool Ativo { get; private set; } = true;
 }
