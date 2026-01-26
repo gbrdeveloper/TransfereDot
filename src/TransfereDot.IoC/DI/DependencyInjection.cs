@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -13,6 +14,37 @@ public static class DependencyInjection
         IConfiguration configuration
     )
     {
+        services.AdicionarDbContexts(configuration);
+        services.AdicionarIdentity();
+        services.AdicionarVersionamentoApi();
+    }
+
+    public static void AdicionarVersionamentoApi(this IServiceCollection services)
+    {
+        services
+            .AddApiVersioning(options =>
+            {
+                options.DefaultApiVersion = new ApiVersion(1);
+                options.ReportApiVersions = true;
+                options.AssumeDefaultVersionWhenUnspecified = true;
+                options.ApiVersionReader = ApiVersionReader.Combine(
+                    new UrlSegmentApiVersionReader(),
+                    new HeaderApiVersionReader("X-Api-Version")
+                );
+            })
+            .AddMvc()
+            .AddApiExplorer(options =>
+            {
+                options.GroupNameFormat = "'v'V";
+                options.SubstituteApiVersionInUrl = true;
+            });
+    }
+
+    public static void AdicionarDbContexts(
+        this IServiceCollection services,
+        IConfiguration configuration
+    )
+    {
         services.AddDbContextFactory<IdentityApplicationDbContext>(e =>
             e.UseNpgsql(configuration.GetConnectionString("DefaultConnection"))
         );
@@ -20,7 +52,10 @@ public static class DependencyInjection
         services.AddDbContextFactory<TransfereDotDbContext>(e =>
             e.UseNpgsql(configuration.GetConnectionString("DefaultConnection"))
         );
+    }
 
+    private static void AdicionarIdentity(this IServiceCollection services)
+    {
         services
             .AddDefaultIdentity<IdentityUser>(options =>
             {
