@@ -1,12 +1,106 @@
+using TransfereDot.Domain.Exceptions;
+using TransfereDot.Domain.Helpers;
 using TransfereDot.Domain.ValueObjects;
 
 namespace TransfereDot.Domain.Entities;
 
-public sealed class Usuario(string nome, string sobreNome, Endereco endereco, Email email) : Entity
+public sealed class Usuario : Entity
 {
-    public string Nome { get; private set; } = nome;
-    public string SobreNome { get; private set; } = sobreNome;
-    public Endereco Endereco { get; set; } = endereco;
-    public Email Email { get; private set; } = email;
-    public DateTimeOffset CriadoAs { get; private set; } = DateTimeOffset.UtcNow;
+    public Usuario(
+        string nome,
+        string sobreNome,
+        string logradouro,
+        string numero,
+        string? complemento,
+        string bairro,
+        string cidade,
+        string estado,
+        string cep,
+        string emailEndereco
+    )
+    {
+        Validar(this);
+
+        Nome = nome;
+        SobreNome = sobreNome;
+        Endereco = Endereco.Factory.Criar(
+            logradouro,
+            numero,
+            complemento,
+            bairro,
+            cidade,
+            estado,
+            cep
+        );
+        Email = Email.Factory.Criar(emailEndereco);
+    }
+
+    public string Nome { get; private set; }
+    public string SobreNome { get; private set; }
+    public Endereco Endereco { get; private set; }
+    public Email Email { get; private set; }
+    public Carteira? Carteira { get; set; }
+    public bool Ativo { get; set; }
+
+    #region "Métodos da Classe"
+    public static bool Validar(Usuario usuario)
+    {
+        try
+        {
+            var erros = new List<string>();
+            erros.AddRange(
+                UtilidadesHelper.ValidarPropriedadeTipoString(usuario.Nome, nameof(Nome), 100)
+            );
+            erros.AddRange(
+                UtilidadesHelper.ValidarPropriedadeTipoString(
+                    usuario.SobreNome,
+                    nameof(SobreNome),
+                    100
+                )
+            );
+
+            if (erros.Count > 0)
+                throw new ParametrosInvalidosException(
+                    "O usuário possui propriedades inválidas: " + string.Join("; ", erros)
+                );
+        }
+        catch
+        {
+            throw;
+        }
+
+        return true;
+    }
+    #endregion
+
+
+    #region "Factory da Classe"
+    public static class Factory
+    {
+        public static Usuario Criar(
+            string nome,
+            string sobreNome,
+            string logradouro,
+            string numero,
+            string? complemento,
+            string bairro,
+            string cidade,
+            string estado,
+            string cep,
+            string emailEndereco
+        ) =>
+            new(
+                nome,
+                sobreNome,
+                logradouro,
+                numero,
+                complemento,
+                bairro,
+                cidade,
+                estado,
+                cep,
+                emailEndereco
+            );
+    }
+    #endregion
 }
