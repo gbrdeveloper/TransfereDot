@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 namespace TransfereDot.Domain.Helpers;
 
 public static class UtilidadesHelper
