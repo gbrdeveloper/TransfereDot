@@ -1,20 +1,27 @@
-using Microsoft.AspNetCore.Identity;
 using TransfereDot.IoC.DI;
+using TransfereDot.Presentation.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+builder.AdicionarLeituraAppSettings();
 
-builder.Services.AddOpenApi();
+builder.Services.AddControllers();
 
 builder.Services.AdicionarDependencias(builder.Configuration);
 
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
-    app.MapOpenApi();
+app.UseSwagger();
+
+app.UseSwaggerUI(c =>
+{
+    c.DefaultModelsExpandDepth(-1);
+    c.SwaggerEndpoint("/swagger/v1/swagger.json", "TransfereDot API");
+});
 
 app.UseHttpsRedirection();
+
+app.UseAuthentication();
 
 app.UseAuthorization();
 

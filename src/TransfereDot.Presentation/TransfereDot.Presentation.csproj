@@ -7,6 +7,7 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Swashbuckle.AspNetCore" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
@@ -16,5 +17,7 @@
   <ItemGroup>
     <ProjectReference Include="..\TransfereDot.Infrastructure\TransfereDot.Infrastructure.csproj" />
     <ProjectReference Include="..\TransfereDot.IoC\TransfereDot.IoC.csproj" />
+    <ProjectReference Include="..\TransfereDot.Application\TransfereDot.Application.csproj" />
+    <ProjectReference Include="..\TransfereDot.Shared\TransfereDot.Shared.csproj" />
   </ItemGroup>
 </Project>
