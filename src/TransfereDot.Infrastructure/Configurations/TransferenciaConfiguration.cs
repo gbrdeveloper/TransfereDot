@@ -4,7 +4,7 @@ using TransfereDot.Domain.Entities;
 
 namespace TransfereDot.Infrastructure.Configurations;
 
-public class TransferenciaConfiguration : IEntityTypeConfiguration<Transferencia>
+public sealed class TransferenciaConfiguration : IEntityTypeConfiguration<Transferencia>
 {
     public void Configure(EntityTypeBuilder<Transferencia> builder)
     {

@@ -4,7 +4,7 @@ using TransfereDot.Domain.Entities;
 
 namespace TransfereDot.Infrastructure.Configurations;
 
-public class CarteiraConfiguration : IEntityTypeConfiguration<Carteira>
+public sealed class CarteiraConfiguration : IEntityTypeConfiguration<Carteira>
 {
     public void Configure(EntityTypeBuilder<Carteira> builder)
     {

@@ -3,7 +3,7 @@ using TransfereDot.Domain.Entities;
 
 namespace TransfereDot.Infrastructure.Contexts;
 
-public class TransfereDotDbContext(DbContextOptions<TransfereDotDbContext> options)
+public sealed class TransfereDotDbContext(DbContextOptions<TransfereDotDbContext> options)
     : DbContext(options)
 {
     public DbSet<Usuario> Usuarios { get; set; }

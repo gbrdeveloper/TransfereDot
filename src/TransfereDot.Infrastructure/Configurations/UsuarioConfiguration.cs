@@ -4,7 +4,7 @@ using TransfereDot.Domain.Entities;
 
 namespace TransfereDot.Infrastructure.Configurations;
 
-public class UsuarioConfiguration : IEntityTypeConfiguration<Usuario>
+public sealed class UsuarioConfiguration : IEntityTypeConfiguration<Usuario>
 {
     public void Configure(EntityTypeBuilder<Usuario> builder)
     {
