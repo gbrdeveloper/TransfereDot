@@ -1,9 +1,18 @@
+using System.Reflection;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
 using TransfereDot.Infrastructure.Contexts;
+using TransfereDot.Infrastructure.Options.Configuration;
+using TransfereDot.Infrastructure.Options.Models;
+using TransfereDot.Infrastructure.Security.Interfaces;
+using TransfereDot.Infrastructure.Security.Services;
+using TransfereDot.Shared.Identity;
 
 namespace TransfereDot.IoC.DI;
 
@@ -17,10 +26,85 @@ public static class DependencyInjection
         services.AdicionarDbContexts(configuration);
         services.AdicionarIdentity();
         services.AdicionarVersionamentoApi();
+        services.AdicionarSwagger();
+        services.AdicionarOptions();
+        services.AdicionarServicosInfraestrutura();
     }
 
-    public static void AdicionarVersionamentoApi(this IServiceCollection services)
+    public static void AdicionarServicosInfraestrutura(this IServiceCollection services)
     {
+        services.TryAddScoped<IServiceTokenJwt, ServiceTokenJwt>();
+    }
+
+    public static void ConfigurarAutenticacao(
+        this IServiceCollection services,
+        IConfiguration configuration
+    )
+    {
+        var jwtOptions = configuration.GetSection("Jwt").Get<JwtOptions>();
+
+        services
+            .AddAuthentication(options =>
+            {
+                options.DefaultAuthenticateScheme = "JwtBearer";
+                options.DefaultChallengeScheme = "JwtBearer";
+            })
+            .AddJwtBearer(
+                "JwtBearer",
+                options =>
+                {
+#pragma warning disable CS8604 // Possible null reference argument.
+                    options.TokenValidationParameters = new TokenValidationParameters
+                    {
+                        ValidateIssuer = true,
+                        ValidateAudience = true,
+                        ValidateLifetime = true,
+                        ValidateIssuerSigningKey = true,
+                        ValidIssuer = jwtOptions?.Emissor,
+                        ValidAudience = jwtOptions?.Auditor,
+                        IssuerSigningKey = new SymmetricSecurityKey(
+                            System.Text.Encoding.UTF8.GetBytes(jwtOptions?.Chave)
+                        ),
+                        ClockSkew = TimeSpan.FromHours(jwtOptions.ExpiracaoHoras),
+                    };
+#pragma warning restore CS8604 // Possible null reference argument.
+                }
+            );
+    }
+
+    public static void AdicionarOptions(this IServiceCollection services) =>
+        services.ConfigureOptions<JwtOptionsConfiguration>();
+
+    public static void AdicionarSwagger(this IServiceCollection services) =>
+        services.AddSwaggerGen(c =>
+        {
+            c.SwaggerDoc(
+                "v1",
+                new OpenApiInfo
+                {
+                    Title = "TransfereDot API",
+                    Description = "API para gerenciamento de transferências financeiras.",
+                    Version = "1.0.0",
+                    Contact = new OpenApiContact
+                    {
+                        Email = "gbrdev.contato@gmail.com",
+                        Name = "Gabriel Silva",
+                        Url = new Uri("https://www.linkedin.com/in/gbrgabriel/"),
+                    },
+                    License = new OpenApiLicense
+                    {
+                        Name = "MIT",
+                        Url = new Uri("https://opensource.org/licenses/MIT"),
+                    },
+                }
+            );
+
+            var arquivoXml = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
+            var caminhoXml = Path.Combine(AppContext.BaseDirectory, arquivoXml);
+            c.IncludeXmlComments(caminhoXml);
+        });
+
+    public static void AdicionarVersionamentoApi(this IServiceCollection services) =>
         services
             .AddApiVersioning(options =>
             {
@@ -38,7 +122,6 @@ public static class DependencyInjection
                 options.GroupNameFormat = "'v'V";
                 options.SubstituteApiVersionInUrl = true;
             });
-    }
 
     public static void AdicionarDbContexts(
         this IServiceCollection services,
@@ -54,8 +137,7 @@ public static class DependencyInjection
         );
     }
 
-    private static void AdicionarIdentity(this IServiceCollection services)
-    {
+    private static void AdicionarIdentity(this IServiceCollection services) =>
         services
             .AddDefaultIdentity<IdentityUser>(options =>
             {
@@ -68,6 +150,7 @@ public static class DependencyInjection
                 options.Password.RequiredUniqueChars = 1;
             })
             .AddRoles<IdentityRole>()
-            .AddEntityFrameworkStores<IdentityApplicationDbContext>();
-    }
+            .AddDefaultTokenProviders()
+            .AddEntityFrameworkStores<IdentityApplicationDbContext>()
+            .AddErrorDescriber<IdentityMensagensTraduzidasErrorDescriber>();
 }
