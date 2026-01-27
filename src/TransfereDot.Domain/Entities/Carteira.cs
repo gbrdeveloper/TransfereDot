@@ -8,13 +8,13 @@ public sealed class Carteira : Entity
 {
     private Carteira(Guid usuarioId, Dinheiro dinheiro, string numero, string agencia)
     {
-        Validar(this);
-
         UsuarioId = usuarioId;
         Dinheiro = dinheiro;
         Numero = numero;
         Agencia = agencia;
         Ativo = true;
+
+        Validar(this);
     }
 
     public Guid UsuarioId { get; private set; }
@@ -38,7 +38,7 @@ public sealed class Carteira : Entity
         if (Dinheiro.Saldo < valor.Saldo)
             throw new ParametrosInvalidosException("Saldo insuficiente para débito.");
 
-        Dinheiro.Saldo -= valor.Saldo;
+        Dinheiro.Debitar(valor);
     }
 
     public void Creditar(Dinheiro valor)
@@ -49,10 +49,10 @@ public sealed class Carteira : Entity
         if (Dinheiro.Moeda != valor.Moeda)
             throw new ParametrosInvalidosException("As moedas devem ser iguais para crédito.");
 
-        Dinheiro.Saldo += valor.Saldo;
+        Dinheiro.Creditar(valor);
     }
 
-    public static bool Validar(Carteira carteira)
+    private static bool Validar(Carteira carteira)
     {
         var erros = new List<string>();
 

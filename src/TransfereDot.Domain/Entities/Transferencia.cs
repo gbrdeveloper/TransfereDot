@@ -14,14 +14,14 @@ public sealed class Transferencia : Entity
         string? descricao = null
     )
     {
-        Validar(this);
-
         Dinheiro = Dinheiro.Factory.Criar(valor, moeda);
         ContaOrigemId = contaOrigemId;
         ContaDestinoId = contaDestinoId;
         Descricao = descricao;
         DataTransacao = DateTimeOffset.UtcNow;
         Cancelada = false;
+
+        Validar(this);
     }
 
     public Dinheiro Dinheiro { get; private set; }
@@ -72,7 +72,7 @@ public sealed class Transferencia : Entity
         Tipo = EnTipoTransferencia.Saque;
     }
 
-    public void CancelarTransferencia(Carteira carteiraOrigem, Carteira carteiraDestino)
+    public void CancelarTransferenciaEntreContas(Carteira carteiraOrigem, Carteira carteiraDestino)
     {
         if (Cancelada)
             throw new ParametrosInvalidosException("A transferência já foi cancelada.");
@@ -84,7 +84,7 @@ public sealed class Transferencia : Entity
 
     public void Cancelar() => Cancelada = true;
 
-    public static bool Validar(Transferencia transferencia)
+    private static bool Validar(Transferencia transferencia)
     {
         var erros = new List<string>();
 

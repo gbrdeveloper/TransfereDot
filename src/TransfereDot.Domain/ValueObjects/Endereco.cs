@@ -15,8 +15,6 @@ public sealed class Endereco : ValueObject
         string cep
     )
     {
-        Factory.Validar(this);
-
         Logradouro = logradouro;
         Numero = numero;
         Complemento = complemento;
@@ -24,6 +22,8 @@ public sealed class Endereco : ValueObject
         Cidade = cidade;
         Estado = estado;
         Cep = cep;
+
+        Validar(this);
     }
 
     public string Logradouro { get; private set; } = null!;
@@ -47,6 +47,69 @@ public sealed class Endereco : ValueObject
         yield return Cep;
     }
 
+    public static bool Validar(Endereco endereco)
+    {
+        var erros = new List<string>();
+
+        erros.AddRange(
+            UtilidadesHelper.ValidarPropriedadeTipoString(
+                endereco.Logradouro,
+                nameof(endereco.Logradouro),
+                100
+            )
+        );
+        erros.AddRange(
+            UtilidadesHelper.ValidarPropriedadeTipoString(
+                endereco.Numero,
+                nameof(endereco.Numero),
+                10
+            )
+        );
+        erros.AddRange(
+            UtilidadesHelper.ValidarPropriedadeTipoString(
+                endereco.Bairro,
+                nameof(endereco.Bairro),
+                50
+            )
+        );
+        erros.AddRange(
+            UtilidadesHelper.ValidarPropriedadeTipoString(
+                endereco.Cidade,
+                nameof(endereco.Cidade),
+                50
+            )
+        );
+        erros.AddRange(
+            UtilidadesHelper.ValidarPropriedadeTipoString(
+                endereco.Estado,
+                nameof(endereco.Estado),
+                2
+            )
+        );
+        erros.AddRange(
+            UtilidadesHelper.ValidarPropriedadeTipoString(
+                endereco.Cep,
+                nameof(endereco.Cep),
+                8,
+                @"^\d{8}$"
+            )
+        );
+        erros.AddRange(
+            UtilidadesHelper.ValidarPropriedadeTipoString(
+                endereco.Complemento,
+                nameof(endereco.Complemento),
+                50
+            )
+        );
+
+        if (erros.Count > 0)
+            throw new ParametrosInvalidosException(
+                "O endereço possui propriedades inválidas: " + string.Join("; ", erros)
+            );
+
+        return true;
+    }
+
     public static class Factory
     {
         public static Endereco Criar(
@@ -58,68 +121,5 @@ public sealed class Endereco : ValueObject
             string estado,
             string cep
         ) => new(logradouro, numero, complemento, bairro, cidade, estado, cep);
-
-        public static bool Validar(Endereco endereco)
-        {
-            var erros = new List<string>();
-
-            erros.AddRange(
-                UtilidadesHelper.ValidarPropriedadeTipoString(
-                    endereco.Logradouro,
-                    nameof(endereco.Logradouro),
-                    100
-                )
-            );
-            erros.AddRange(
-                UtilidadesHelper.ValidarPropriedadeTipoString(
-                    endereco.Numero,
-                    nameof(endereco.Numero),
-                    10
-                )
-            );
-            erros.AddRange(
-                UtilidadesHelper.ValidarPropriedadeTipoString(
-                    endereco.Bairro,
-                    nameof(endereco.Bairro),
-                    50
-                )
-            );
-            erros.AddRange(
-                UtilidadesHelper.ValidarPropriedadeTipoString(
-                    endereco.Cidade,
-                    nameof(endereco.Cidade),
-                    50
-                )
-            );
-            erros.AddRange(
-                UtilidadesHelper.ValidarPropriedadeTipoString(
-                    endereco.Estado,
-                    nameof(endereco.Estado),
-                    2
-                )
-            );
-            erros.AddRange(
-                UtilidadesHelper.ValidarPropriedadeTipoString(
-                    endereco.Cep,
-                    nameof(endereco.Cep),
-                    8,
-                    @"^\d{8}$"
-                )
-            );
-            erros.AddRange(
-                UtilidadesHelper.ValidarPropriedadeTipoString(
-                    endereco.Complemento,
-                    nameof(endereco.Complemento),
-                    50
-                )
-            );
-
-            if (erros.Count > 0)
-                throw new ParametrosInvalidosException(
-                    "O endereço possui propriedades inválidas: " + string.Join("; ", erros)
-                );
-
-            return true;
-        }
     }
 }

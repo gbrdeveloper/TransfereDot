@@ -43,7 +43,7 @@ public sealed class Usuario : Entity
     public bool Ativo { get; set; }
 
     #region "Métodos da Classe"
-    public static bool Validar(Usuario usuario)
+    private static bool Validar(Usuario usuario)
     {
         try
         {
