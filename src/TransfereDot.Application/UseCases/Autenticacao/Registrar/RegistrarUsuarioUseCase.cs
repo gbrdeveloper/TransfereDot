@@ -7,13 +7,14 @@ using TransfereDot.Domain.Entities;
 using TransfereDot.Domain.Exceptions;
 using TransfereDot.Domain.Interfaces.Repositories;
 using TransfereDot.Shared.Results;
+using TransfereDot.Shared.Services;
 
 namespace TransfereDot.Application.UseCases.Autenticacao.Registrar;
 
-public class RegistrarUsuarioUseCase(
+public sealed class RegistrarUsuarioUseCase(
     UserManager<IdentityUser> userManager,
     IUsuarioRepository usuarioRepository
-) : IRegistrarUsuarioUseCase
+) : ServiceBase, IRegistrarUsuarioUseCase
 {
     private readonly UserManager<IdentityUser> _userManager = userManager;
     private readonly IUsuarioRepository _usuarioRepository = usuarioRepository;
@@ -27,7 +28,7 @@ public class RegistrarUsuarioUseCase(
             var usuarioExistente = await _userManager.FindByEmailAsync(registro.email);
 
             if (usuarioExistente is not null)
-                return RetornarComFalha("Email já está em uso.");
+                return RetornarComFalha<RegistrarUsuarioResponseDTO>("Email já está em uso.");
 
             var usuario = CriarUsuario(registro);
             var identityUser = new IdentityUser
@@ -44,7 +45,7 @@ public class RegistrarUsuarioUseCase(
                 if (string.IsNullOrWhiteSpace(erros))
                     erros = "Erro ao criar usuário.";
 
-                return RetornarComFalha(erros);
+                return RetornarComFalha<RegistrarUsuarioResponseDTO>(erros);
             }
 
             var usuarioId = await _usuarioRepository.CriarAsync(usuario);
@@ -63,11 +64,11 @@ public class RegistrarUsuarioUseCase(
         }
         catch (ParametrosInvalidosException ex)
         {
-            return RetornarComFalha(ex.Message);
+            return RetornarComFalha<RegistrarUsuarioResponseDTO>(ex.Message);
         }
         catch (Exception)
         {
-            return RetornarComFalha("Erro ao registrar usuário.");
+            return RetornarComFalha<RegistrarUsuarioResponseDTO>("Erro ao registrar usuário.");
         }
     }
 
@@ -85,15 +86,6 @@ public class RegistrarUsuarioUseCase(
             registro.cep,
             registro.email
         );
-
-    private static Result<RegistrarUsuarioResponseDTO> RetornarComFalha(string mensagem) =>
-        Result<RegistrarUsuarioResponseDTO>.RetornarFalha(new(HttpStatusCode.BadRequest, mensagem));
-
-    private static Result<RegistrarUsuarioResponseDTO> RetornarComSucesso(
-        RegistrarUsuarioResponseDTO resposta,
-        HttpStatusCode codigoHttp,
-        string mensagem
-    ) => Result<RegistrarUsuarioResponseDTO>.RetornarSucesso(resposta, codigoHttp, mensagem);
 
     #endregion
 }

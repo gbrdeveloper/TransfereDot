@@ -6,14 +6,15 @@ using TransfereDot.Application.Interfaces;
 using TransfereDot.Infrastructure.Security.Interfaces;
 using TransfereDot.Infrastructure.Security.Models;
 using TransfereDot.Shared.Results;
+using TransfereDot.Shared.Services;
 
 namespace TransfereDot.Application.UseCases.Autenticacao.Login;
 
-public class LoginUsuarioUseCase(
+public sealed class LoginUsuarioUseCase(
     UserManager<IdentityUser> userManager,
     SignInManager<IdentityUser> signInManager,
     IServiceTokenJwt serviceTokenJwt
-) : ILoginUsuarioUseCase
+) : ServiceBase, ILoginUsuarioUseCase
 {
     private readonly UserManager<IdentityUser> _userManager = userManager;
     private readonly SignInManager<IdentityUser> _signInManager = signInManager;
@@ -41,7 +42,7 @@ public class LoginUsuarioUseCase(
 
         var token = GerarToken(login.email);
 
-        return Result<LoginUsuarioResponseDTO>.RetornarSucesso(new(token.token, token.expiracao));
+        return RetornarComSucesso(new LoginUsuarioResponseDTO(token.token, token.expiracao));
     }
 
     private Token GerarToken(string email) => _serviceTokenJwt.GerarTokenJwt(email);
