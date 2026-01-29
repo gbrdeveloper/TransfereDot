@@ -1,5 +1,4 @@
 using TransfereDot.Domain.Exceptions;
-using TransfereDot.Domain.Helpers;
 using TransfereDot.Domain.ValueObjects;
 
 namespace TransfereDot.Domain.Entities;
@@ -63,21 +62,11 @@ public sealed class Carteira : Entity
             erros.Add("O usuário é inválido.");
 
         erros.AddRange(
-            UtilidadesHelper.ValidarPropriedadeTipoString(
-                carteira.Numero,
-                nameof(carteira.Numero),
-                8,
-                @"^\d{8}$"
-            )
+            ValidarPropriedadeTipoString(carteira.Numero, nameof(carteira.Numero), 8, @"^\d{8}$")
         );
 
         erros.AddRange(
-            UtilidadesHelper.ValidarPropriedadeTipoString(
-                carteira.Agencia,
-                nameof(carteira.Agencia),
-                4,
-                @"^\d{4}$"
-            )
+            ValidarPropriedadeTipoString(carteira.Agencia, nameof(carteira.Agencia), 4, @"^\d{4}$")
         );
 
         if (erros.Count > 0)

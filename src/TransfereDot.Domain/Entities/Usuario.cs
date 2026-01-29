@@ -1,5 +1,4 @@
 using TransfereDot.Domain.Exceptions;
-using TransfereDot.Domain.Helpers;
 using TransfereDot.Domain.ValueObjects;
 
 namespace TransfereDot.Domain.Entities;
@@ -48,16 +47,8 @@ public sealed class Usuario : Entity
         try
         {
             var erros = new List<string>();
-            erros.AddRange(
-                UtilidadesHelper.ValidarPropriedadeTipoString(usuario.Nome, nameof(Nome), 100)
-            );
-            erros.AddRange(
-                UtilidadesHelper.ValidarPropriedadeTipoString(
-                    usuario.SobreNome,
-                    nameof(SobreNome),
-                    100
-                )
-            );
+            erros.AddRange(ValidarPropriedadeTipoString(usuario.Nome, nameof(Nome), 100));
+            erros.AddRange(ValidarPropriedadeTipoString(usuario.SobreNome, nameof(SobreNome), 100));
 
             if (erros.Count > 0)
                 throw new ParametrosInvalidosException(

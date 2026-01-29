@@ -2,14 +2,14 @@ namespace TransfereDot.Domain.Exceptions;
 
 using System;
 
-public abstract class DomainException : Exception
+public sealed class DomainException : Exception
 {
-    protected DomainException()
+    public DomainException()
         : base() { }
 
-    protected DomainException(string mensagem)
+    public DomainException(string mensagem)
         : base(mensagem) { }
 
-    protected DomainException(string mensagem, Exception? innerException)
+    public DomainException(string mensagem, Exception? innerException)
         : base(mensagem, innerException) { }
 }

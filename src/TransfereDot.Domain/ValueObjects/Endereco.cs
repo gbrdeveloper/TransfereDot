@@ -1,5 +1,4 @@
 using TransfereDot.Domain.Exceptions;
-using TransfereDot.Domain.Helpers;
 
 namespace TransfereDot.Domain.ValueObjects;
 
@@ -52,54 +51,17 @@ public sealed class Endereco : ValueObject
         var erros = new List<string>();
 
         erros.AddRange(
-            UtilidadesHelper.ValidarPropriedadeTipoString(
-                endereco.Logradouro,
-                nameof(endereco.Logradouro),
-                100
-            )
+            ValidarPropriedadeTipoString(endereco.Logradouro, nameof(endereco.Logradouro), 100)
+        );
+        erros.AddRange(ValidarPropriedadeTipoString(endereco.Numero, nameof(endereco.Numero), 10));
+        erros.AddRange(ValidarPropriedadeTipoString(endereco.Bairro, nameof(endereco.Bairro), 50));
+        erros.AddRange(ValidarPropriedadeTipoString(endereco.Cidade, nameof(endereco.Cidade), 50));
+        erros.AddRange(ValidarPropriedadeTipoString(endereco.Estado, nameof(endereco.Estado), 2));
+        erros.AddRange(
+            ValidarPropriedadeTipoString(endereco.Cep, nameof(endereco.Cep), 8, @"^\d{8}$")
         );
         erros.AddRange(
-            UtilidadesHelper.ValidarPropriedadeTipoString(
-                endereco.Numero,
-                nameof(endereco.Numero),
-                10
-            )
-        );
-        erros.AddRange(
-            UtilidadesHelper.ValidarPropriedadeTipoString(
-                endereco.Bairro,
-                nameof(endereco.Bairro),
-                50
-            )
-        );
-        erros.AddRange(
-            UtilidadesHelper.ValidarPropriedadeTipoString(
-                endereco.Cidade,
-                nameof(endereco.Cidade),
-                50
-            )
-        );
-        erros.AddRange(
-            UtilidadesHelper.ValidarPropriedadeTipoString(
-                endereco.Estado,
-                nameof(endereco.Estado),
-                2
-            )
-        );
-        erros.AddRange(
-            UtilidadesHelper.ValidarPropriedadeTipoString(
-                endereco.Cep,
-                nameof(endereco.Cep),
-                8,
-                @"^\d{8}$"
-            )
-        );
-        erros.AddRange(
-            UtilidadesHelper.ValidarPropriedadeTipoString(
-                endereco.Complemento,
-                nameof(endereco.Complemento),
-                50
-            )
+            ValidarPropriedadeTipoString(endereco.Complemento, nameof(endereco.Complemento), 50)
         );
 
         if (erros.Count > 0)
