@@ -15,10 +15,18 @@
     <PackageReference Include="Asp.Versioning.Mvc.ApiExplorer" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" />
+    <PackageReference Include="Serilog.AspNetCore" />
+    <PackageReference Include="Serilog.Sinks.Console" />
+    <PackageReference Include="Serilog.Sinks.File" />
+
+    <PackageReference Include="Serilog.Enrichers.Environment" />
+    <PackageReference Include="Serilog.Enrichers.Thread" />
+    <PackageReference Include="Serilog.Exceptions" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\TransfereDot.Infrastructure\TransfereDot.Infrastructure.csproj" />
     <ProjectReference Include="..\TransfereDot.Shared\TransfereDot.Shared.csproj" />
+    <ProjectReference Include="..\TransfereDot.Application\TransfereDot.Application.csproj" />
   </ItemGroup>
 </Project>

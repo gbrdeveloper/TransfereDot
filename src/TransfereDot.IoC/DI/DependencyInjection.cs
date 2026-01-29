@@ -5,13 +5,27 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using Serilog;
+using Serilog.Events;
+using Serilog.Exceptions;
+using TransfereDot.Application.Interfaces;
+using TransfereDot.Application.UseCases.Autenticacao.Login;
+using TransfereDot.Application.UseCases.Autenticacao.Registrar;
+using TransfereDot.Application.UseCases.Autenticacao.Resetar;
+using TransfereDot.Application.UseCases.Carteira.Saldo;
+using TransfereDot.Application.UseCases.Transferencia;
+using TransfereDot.Domain.Interfaces.Repositories;
 using TransfereDot.Infrastructure.Contexts;
+using TransfereDot.Infrastructure.Interfaces;
 using TransfereDot.Infrastructure.Options.Configuration;
 using TransfereDot.Infrastructure.Options.Models;
+using TransfereDot.Infrastructure.Repositories;
 using TransfereDot.Infrastructure.Security.Interfaces;
 using TransfereDot.Infrastructure.Security.Services;
+using TransfereDot.Infrastructure.Services;
 using TransfereDot.Shared.Identity;
 
 namespace TransfereDot.IoC.DI;
@@ -23,17 +37,51 @@ public static class DependencyInjection
         IConfiguration configuration
     )
     {
+        services.AdicionarLogging(configuration);
         services.AdicionarDbContexts(configuration);
         services.AdicionarIdentity();
         services.AdicionarVersionamentoApi();
         services.AdicionarSwagger();
         services.AdicionarOptions();
         services.AdicionarServicosInfraestrutura();
+        services.AdicionarServicosApplication();
+    }
+
+    public static void AdicionarLogging(
+        this IServiceCollection services,
+        IConfiguration configuration
+    )
+    {
+        Log.Logger = new LoggerConfiguration()
+            .ReadFrom.Configuration(configuration)
+            .Enrich.FromLogContext()
+            .Enrich.WithExceptionDetails()
+            .CreateLogger();
+
+        services.AddLogging(builder =>
+            builder.ClearProviders().AddSerilog(Log.Logger, dispose: true)
+        );
     }
 
     public static void AdicionarServicosInfraestrutura(this IServiceCollection services)
     {
         services.TryAddScoped<IServiceTokenJwt, ServiceTokenJwt>();
+        services.TryAddScoped<IUsuarioRepository, UsuarioRepository>();
+        services.TryAddScoped<ICarteiraRepository, CarteiraRepository>();
+        services.TryAddScoped<ITransferenciaRepository, TransferenciaRepository>();
+        services.TryAddTransient<IEmailService, EmailService>();
+    }
+
+    public static void AdicionarServicosApplication(this IServiceCollection services)
+    {
+        services.TryAddScoped<ILoginUsuarioUseCase, LoginUsuarioUseCase>();
+        services.TryAddScoped<IRegistrarUsuarioUseCase, RegistrarUsuarioUseCase>();
+        services.TryAddScoped<IEsqueceuSenhaUseCase, EsqueceuSenhaUseCase>();
+        services.TryAddScoped<IResetarSenhaUseCase, ResetarSenhaUseCase>();
+        services.TryAddScoped<IAdicionarSaldoCarteiraUseCase, AdicionarSaldoCarteiraUseCase>();
+        services.TryAddScoped<ICreditoUsuarioUseCase, CreditoCarteiraUseCase>();
+        services.TryAddScoped<ITransferenciaUseCase, TransferenciaUseCase>();
+        services.TryAddScoped<ISaqueCarteiraUseCase, SaqueCarteiraUseCase>();
     }
 
     public static void ConfigurarAutenticacao(
@@ -60,20 +108,23 @@ public static class DependencyInjection
                         ValidateAudience = true,
                         ValidateLifetime = true,
                         ValidateIssuerSigningKey = true,
-                        ValidIssuer = jwtOptions?.Emissor,
-                        ValidAudience = jwtOptions?.Auditor,
+                        ValidIssuer = jwtOptions?.emissor,
+                        ValidAudience = jwtOptions?.auditor,
                         IssuerSigningKey = new SymmetricSecurityKey(
-                            System.Text.Encoding.UTF8.GetBytes(jwtOptions?.Chave)
+                            System.Text.Encoding.UTF8.GetBytes(jwtOptions?.chave)
                         ),
-                        ClockSkew = TimeSpan.FromHours(jwtOptions.ExpiracaoHoras),
+                        ClockSkew = TimeSpan.FromHours(jwtOptions.expiracaoHoras),
                     };
 #pragma warning restore CS8604 // Possible null reference argument.
                 }
             );
     }
 
-    public static void AdicionarOptions(this IServiceCollection services) =>
+    public static void AdicionarOptions(this IServiceCollection services)
+    {
         services.ConfigureOptions<JwtOptionsConfiguration>();
+        services.ConfigureOptions<SmtpOptionsConfiguration>();
+    }
 
     public static void AdicionarSwagger(this IServiceCollection services) =>
         services.AddSwaggerGen(c =>
