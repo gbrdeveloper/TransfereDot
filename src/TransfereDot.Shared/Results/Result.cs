@@ -2,7 +2,7 @@ using System.Net;
 
 namespace TransfereDot.Shared.Results;
 
-public class Result<T>
+public sealed class Result<T>
 {
     public T? Sucesso { get; private set; }
     public Failure? Falha { get; private set; }
