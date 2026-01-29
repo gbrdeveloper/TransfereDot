@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/TransfereDot.Application/TransfereDot.Application.csproj" />
     <Project Path="src/TransfereDot.Domain/TransfereDot.Domain.csproj" />
     <Project Path="src/TransfereDot.Infrastructure/TransfereDot.Infrastructure.csproj" />
     <Project Path="src/TransfereDot.IoC/TransfereDot.IoC.csproj" />
