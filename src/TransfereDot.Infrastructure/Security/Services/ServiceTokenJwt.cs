@@ -9,13 +9,13 @@ using TransfereDot.Infrastructure.Security.Models;
 
 namespace TransfereDot.Infrastructure.Security.Services;
 
-public class ServiceTokenJwt(IOptions<JwtOptions> options) : IServiceTokenJwt
+public sealed class ServiceTokenJwt(IOptions<JwtOptions> options) : IServiceTokenJwt
 {
     private readonly JwtOptions _options = options.Value;
 
     public Token GerarTokenJwt(string email)
     {
-        var chaveSeguranca = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_options.Chave));
+        var chaveSeguranca = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_options.chave));
         var credenciais = new SigningCredentials(chaveSeguranca, SecurityAlgorithms.HmacSha256);
 
         var claims = new[]
@@ -29,14 +29,14 @@ public class ServiceTokenJwt(IOptions<JwtOptions> options) : IServiceTokenJwt
             ),
         };
 
-        var expiracao = DateTime.UtcNow.AddHours(_options.ExpiracaoHoras);
+        var expiracao = DateTime.UtcNow.AddHours(_options.expiracaoHoras);
 
         var tokenDescriptor = new SecurityTokenDescriptor
         {
             Subject = new ClaimsIdentity(claims),
             Expires = expiracao,
-            Issuer = _options.Emissor,
-            Audience = _options.Auditor,
+            Issuer = _options.emissor,
+            Audience = _options.auditor,
             SigningCredentials = credenciais,
         };
 

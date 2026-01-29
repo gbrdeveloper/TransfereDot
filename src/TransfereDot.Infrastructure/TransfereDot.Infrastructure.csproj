@@ -25,4 +25,10 @@
   <ItemGroup>
     <ProjectReference Include="..\TransfereDot.Domain\TransfereDot.Domain.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Templates/Email/ResetSenha.html">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
 </Project>

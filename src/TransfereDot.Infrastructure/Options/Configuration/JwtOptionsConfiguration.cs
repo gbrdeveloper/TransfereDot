@@ -4,7 +4,8 @@ using TransfereDot.Infrastructure.Options.Models;
 
 namespace TransfereDot.Infrastructure.Options.Configuration;
 
-public class JwtOptionsConfiguration(IConfiguration configuration) : IConfigureOptions<JwtOptions>
+public sealed class JwtOptionsConfiguration(IConfiguration configuration)
+    : IConfigureOptions<JwtOptions>
 {
     private readonly IConfiguration _configuration = configuration;
 
