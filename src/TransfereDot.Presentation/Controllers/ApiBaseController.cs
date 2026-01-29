@@ -4,7 +4,7 @@ using TransfereDot.Shared.Results;
 namespace TransfereDot.Presentation.Controllers;
 
 [ApiController]
-public class ApiBaseController : ControllerBase
+public abstract class ApiBaseController : ControllerBase
 {
     protected IActionResult FromResult<T>(Result<T> resultado)
     {
