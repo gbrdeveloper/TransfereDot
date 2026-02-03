@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using Serilog;
-using Serilog.Exceptions;
 using TransfereDot.Infrastructure.Contexts;
 using TransfereDot.IoC.DI;
 using TransfereDot.Presentation.Extensions;
@@ -9,13 +8,13 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.AdicionarLeituraAppSettings();
 
-// Centraliza a configuração do Serilog dentro do IoC (DependencyInjection)
 builder.Services.AdicionarDependencias(builder.Configuration);
 
-// Usa o Serilog (Log.Logger é criado em AdicionarLogging)
 builder.Host.UseSerilog();
 
 builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
@@ -26,19 +25,19 @@ using (var scope = app.Services.CreateScope())
 
     try
     {
-        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(60));
-        await provider
-            .GetRequiredService<IdentityApplicationDbContext>()
-            .Database.MigrateAsync(cts.Token);
-        await provider.GetRequiredService<TransfereDotDbContext>().Database.MigrateAsync(cts.Token);
+        var identityDbContext = provider.GetRequiredService<IdentityApplicationDbContext>();
+        var appDbContext = provider.GetRequiredService<TransfereDotDbContext>();
 
-        logger.LogInformation("Migrations Aplicada com Sucesso.");
+        await identityDbContext.Database.MigrateAsync();
+        await appDbContext.Database.MigrateAsync();
+
+        logger.LogInformation("Migrations aplicadas para Identity e App DBs com sucesso.");
     }
     catch (Exception ex)
     {
         provider
             .GetRequiredService<ILogger<Program>>()
-            .LogError(ex, "Erro ao aplicar migrations na inicialização.");
+            .LogError(ex, "Erro ao aplicar migrations nos bancos de dados.");
         throw;
     }
 }
@@ -51,7 +50,7 @@ app.UseSwaggerUI(c =>
     c.SwaggerEndpoint("/swagger/v1/swagger.json", "TransfereDot API");
 });
 
-app.UseHttpsRedirection();
+// app.UseHttpsRedirection();
 
 app.UseAuthentication();
 

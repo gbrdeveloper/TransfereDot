@@ -6,7 +6,6 @@ using TransfereDot.Application.Interfaces;
 namespace TransfereDot.Presentation.Controllers;
 
 [ApiVersion(1)]
-[ApiExplorerSettings(GroupName = "Autenticação")]
 [Route("api/v{version:apiVersion}/autenticacao")]
 public sealed class AutenticacaoController : ApiBaseController
 {

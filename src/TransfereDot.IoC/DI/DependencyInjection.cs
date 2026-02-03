@@ -1,3 +1,4 @@
+using System.IO;
 using System.Reflection;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Identity;
@@ -152,7 +153,10 @@ public static class DependencyInjection
 
             var arquivoXml = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
             var caminhoXml = Path.Combine(AppContext.BaseDirectory, arquivoXml);
-            c.IncludeXmlComments(caminhoXml);
+            if (File.Exists(caminhoXml))
+            {
+                c.IncludeXmlComments(caminhoXml);
+            }
         });
 
     public static void AdicionarVersionamentoApi(this IServiceCollection services) =>

@@ -7,7 +7,6 @@ using TransfereDot.Application.Interfaces;
 namespace TransfereDot.Presentation.Controllers;
 
 [ApiVersion(1)]
-[ApiExplorerSettings(GroupName = "Carteira")]
 [Route("api/v{version:apiVersion}/carteira")]
 public sealed class CarteiraController : ApiBaseController
 {
